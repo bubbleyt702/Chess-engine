@@ -31,25 +31,26 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4.0.2
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Check project ZIP
+      - name: Verify project ZIP
         run: |
           test -f ORBIT-CHESS-GitHub-Project.zip
           unzip -t ORBIT-CHESS-GitHub-Project.zip
 
-      - name: Extract Android project
+      - name: Extract project
         run: |
           mkdir extracted
           unzip ORBIT-CHESS-GitHub-Project.zip -d extracted
-          ls -la extracted/ORBIT-CHESS
+          test -f extracted/ORBIT-CHESS/app/build.gradle
 
-      - name: Build debug APK
+      - name: Build APK
         run: |
           cd extracted/ORBIT-CHESS
           gradle assembleDebug
