@@ -1,70 +1,44 @@
 name: Import Chess Engine project ZIP
-
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "Chess-Engine-v1.2-repo-update.zip"
+    branches: [main]
+    paths: ["Chess-Engine-v1.2-repo-update.zip"]
   workflow_dispatch:
-
 permissions:
   contents: write
-  actions: write
-
 jobs:
   import-project:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Extract and install project files
+      - name: Extract and validate
         run: |
-          test -f Chess-Engine-v1.2-repo-update.zip
+          set -euo pipefail
           rm -rf _chess_update
           mkdir _chess_update
           unzip -q Chess-Engine-v1.2-repo-update.zip -d _chess_update
-
-          # The supplied archive stores the full project inside chessrepo/.
           test -f _chess_update/chessrepo/settings.gradle
           test -f _chess_update/chessrepo/app/build.gradle
           test -f _chess_update/chessrepo/index.html
-
-          # Copy the project into the repository root, preserving folders.
-          cp -a _chess_update/chessrepo/. .
-
-          # Keep the uploaded archive out of the source tree.
+          test -f _chess_update/chessrepo/app/src/main/AndroidManifest.xml
+          test -f _chess_update/chessrepo/app/src/main/java/com/orbit/chess/MainActivity.java
+      - name: Copy project without replacing workflows
+        run: |
+          set -euo pipefail
+          rsync -a --delete --exclude='.git/' --exclude='.github/' _chess_update/chessrepo/ ./
           rm -rf _chess_update
-
-          # Verify the expected Android project layout before committing.
-          test -f settings.gradle
-          test -f app/src/main/AndroidManifest.xml
-          test -f app/src/main/java/com/orbit/chess/MainActivity.java
           test -f app/src/main/assets/index.html
           test -f .github/workflows/build-apk.yml
-
-      - name: Commit imported project
+      - name: Commit source changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
-            echo "No project changes to commit."
-          else
-            git commit -m "Import Chess Engine v1.2 Android project"
+          git reset -- .github/workflows
+          if ! git diff --cached --quiet; then
+            git commit -m "Import Chess Engine Android project"
             git push
           fi
-
-      - name: Start APK build
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'build-apk.yml',
-              ref: 'main'
-            });
+          
