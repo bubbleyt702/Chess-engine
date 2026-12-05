@@ -1,3 +1,4 @@
+
 name: Build Chess Engine APK
 
 on:
@@ -19,6 +20,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -62,6 +67,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re
+
           version = os.environ["VERSION"]
           code = os.environ["VERSION_CODE"]
 
@@ -74,6 +80,7 @@ jobs:
               html,
               count=1
           )
+
           if count != 1:
               raise SystemExit("Could not find app version label")
 
@@ -88,6 +95,7 @@ jobs:
               f'versionCode {code}',
               gradle
           )
+
           gradle = re.sub(
               r"versionName\s+['\"][^'\"]+['\"]",
               f"versionName '{version[1:]}'",
@@ -97,14 +105,22 @@ jobs:
           with open("app/build.gradle", "w", encoding="utf-8") as f:
               f.write(gradle)
 
-          print(f"App version synchronized: {version}")
+          print(f"Version synchronized: {version}")
           PY
 
-      - name: Copy root interface into Android assets
+      - name: Bundle chess.js for offline use
+        run: |
+          npm install --prefix .build-deps --no-save --no-package-lock chess.js@1.4.0 esbuild@0.25.5
+          mkdir -p app/src/main/assets
+          ./.build-deps/node_modules/.bin/esbuild ./.build-deps/node_modules/chess.js/dist/esm/chess.js --bundle --format=iife --global-name=ChessModule --outfile=app/src/main/assets/chess.bundle.js
+          test -s app/src/main/assets/chess.bundle.js
+
+      - name: Copy interface into Android assets
         run: |
           test -f index.html
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
+          test -s app/src/main/assets/chess.bundle.js
 
       - name: Verify project
         run: |
@@ -161,3 +177,4 @@ jobs:
             });
 
             core.notice(`Published ${version}`);
+            
