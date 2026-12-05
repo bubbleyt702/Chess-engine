@@ -1,54 +1,64 @@
-# Chess Engine
+Chess Engine
 
-An Android chess app built from the repository's root `index.html` and packaged with Android WebView.
+A lightweight Android chess app built with Android WebView. The main interface is maintained in the root "index.html".
 
-## Download
+Download
 
-**[Download the latest Chess Engine APK](https://github.com/bubbleyt702/Chess-engine/releases/latest)**
+"Download Latest APK" (https://github.com/bubbleyt702/Chess-engine/releases/latest)
 
-Every successful build from the `main` branch publishes a new versioned release. Previous versions remain available on the Releases page.
+Version History
 
-## Features
+Version| APK Download
+v1.2| "Download" (https://github.com/bubbleyt702/Chess-engine/releases/download/v1.2/Chess-Engine-v1.2.apk)
+v1.1| "Download" (https://github.com/bubbleyt702/Chess-engine/releases/download/v1.1/Chess-Engine-v1.1.apk)
+v1.0| "Download" (https://github.com/bubbleyt702/Chess-engine/releases/download/v1.0/Chess-Engine-v1.0.apk)
+
+"All Releases" (https://github.com/bubbleyt702/Chess-engine/releases)
+
+Features
 
 - Interactive chessboard with legal moves
-- Move history navigation: select a move or use Previous / Next
+- Move history navigation
 - Flip board orientation
-- Evaluation bar using Lichess Cloud Evaluation
-- PGN import, export, and Android share-sheet support
-- Board themes: Classic, Slate, and Emerald
-- Piece font styles: Classic and Clean
+- Lichess Cloud Evaluation bar
+- PGN import and export
+- Android share-sheet support
+- Classic, Slate and Emerald board themes
+- Classic and Clean piece styles
 - Optional move sounds
 - Undo and restart
 - Lichess daily puzzle link
 
-## Notes and limitations
+Notes and Limitations
 
-- The five quality-of-life features above are included together in the v1.2 update.
-- Internet is required for cloud evaluation, puzzles, and loading chess.js from its CDN.
-- Cloud evaluations are not available for every position.
-- The evaluation bar reflects the returned cloud evaluation from White's perspective.
-- The app does not yet calculate reliable move-by-move Brilliant, Great, Best, Inaccuracy, Mistake, or Blunder classifications.
-- Daily puzzles open on Lichess rather than being played natively inside the app.
+- Internet is required for cloud evaluation, puzzles and loading chess.js from its CDN.
+- Cloud evaluation is not available for every position.
+- Evaluation is displayed from White's perspective.
+- Reliable Brilliant, Great, Best, Inaccuracy, Mistake and Blunder classifications are not currently implemented.
+- Daily puzzles open on Lichess rather than inside the app.
 
-## Automatic builds
+Automatic Builds
 
-GitHub Actions builds the APK whenever changes are pushed to `main`.
+GitHub Actions builds the APK whenever changes are pushed to "main".
 
 To build manually:
 
-1. Open the repository.
-2. Go to **Actions**.
-3. Select **Build Chess Engine APK**.
-4. Press **Run workflow**.
-5. Wait for a successful build.
-6. Open **Releases** and download the newest APK.
+1. Open the repository's Actions tab.
+2. Select Build Android APK.
+3. Press Run workflow.
+4. Wait for a successful build.
+5. Download the APK from Releases.
 
-## Editing the app
+Updating the App
 
-Edit the root `index.html`. The build workflow automatically copies it to `app/src/main/assets/index.html` before building.
+For normal interface changes, edit the root "index.html" and commit it to "main".
 
-You do not need to upload or replace `ORBIT-CHESS-GitHub-Project.zip` for future interface changes. The Android project files now live directly in the repository.
+The build workflow automatically copies it into "app/src/main/assets/index.html".
 
-## Android package
+You no longer need to upload the old project ZIP for ordinary interface updates.
 
-`com.orbit.chess`
+Android-specific changes should be made in the relevant files under "app/" and the Gradle project files.
+
+Android Package
+
+"com.orbit.chess"
