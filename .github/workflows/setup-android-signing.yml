@@ -1,0 +1,45 @@
+name: Set Up Permanent Android Signing Key
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type GENERATE-ONCE to create the permanent app signing key
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: ${{ inputs.confirmation == 'GENERATE-ONCE' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate encrypted Android keystore
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STORE_PASSWORD:-}" ]; then
+            echo "::error::First add ANDROID_KEYSTORE_PASSWORD in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          keytool -genkeypair -v \
+            -keystore chess-engine-release.jks \
+            -storetype JKS \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias chess-engine-release \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -dname "CN=Chess Engine, OU=Android, O=Chess Engine, L=Unknown, ST=Unknown, C=US"
+          base64 -w 0 chess-engine-release.jks > ANDROID_KEYSTORE_BASE64.txt
+          rm -f chess-engine-release.jks
+          test -s ANDROID_KEYSTORE_BASE64.txt
+
+      - name: Upload encrypted keystore data
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-keystore-encrypted
+          path: ANDROID_KEYSTORE_BASE64.txt
+          retention-days: 1
