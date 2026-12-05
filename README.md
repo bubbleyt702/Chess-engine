@@ -1,60 +1,53 @@
-
 # Chess Engine
 
-An Android chess app project built with GitHub Actions.
+An Android chess app built from the repository's root `index.html` and packaged with Android WebView.
 
 ## Download
 
 **[Download the latest Chess Engine APK](https://github.com/bubbleyt702/Chess-engine/releases/latest)**
 
-Every successful build from the main branch publishes a new versioned release.
-
-Version history:
-- v1.0
-- v1.1
-- v1.2
-- And so on.
-
-Previous versions remain available on the Releases page.
+Every successful build from the `main` branch publishes a new versioned release. Previous versions remain available on the Releases page.
 
 ## Features
 
 - Interactive chessboard with legal moves
-- PGN import
+- Move history navigation: select a move or use Previous / Next
+- Flip board orientation
+- Evaluation bar using Lichess Cloud Evaluation
+- PGN import, export, and Android share-sheet support
+- Board themes: Classic, Slate, and Emerald
+- Piece font styles: Classic and Clean
+- Optional move sounds
 - Undo and restart
-- Lichess Cloud Evaluation
 - Lichess daily puzzle link
 
-## Current limitations
+## Notes and limitations
 
-- Internet is required for cloud evaluation and puzzles.
-- Chess.js is loaded from a CDN.
-- Move-by-move Brilliant, Great, Best, Inaccuracy, Mistake and Blunder classification is not implemented yet.
-- Daily puzzles open on Lichess rather than inside the app.
+- The five quality-of-life features above are included together in the v1.2 update.
+- Internet is required for cloud evaluation, puzzles, and loading chess.js from its CDN.
+- Cloud evaluations are not available for every position.
+- The evaluation bar reflects the returned cloud evaluation from White's perspective.
+- The app does not yet calculate reliable move-by-move Brilliant, Great, Best, Inaccuracy, Mistake, or Blunder classifications.
+- Daily puzzles open on Lichess rather than being played natively inside the app.
 
 ## Automatic builds
 
-GitHub Actions automatically builds the APK whenever changes are pushed to main.
+GitHub Actions builds the APK whenever changes are pushed to `main`.
 
 To build manually:
 
 1. Open the repository.
-2. Go to Actions.
-3. Select Build Chess Engine APK.
-4. Press Run workflow.
+2. Go to **Actions**.
+3. Select **Build Chess Engine APK**.
+4. Press **Run workflow**.
 5. Wait for a successful build.
-6. Open Releases.
-7. Download the APK from the newest release.
+6. Open **Releases** and download the newest APK.
 
-## Project ZIP
+## Editing the app
 
-The workflow expects:
+Edit the root `index.html`. The build workflow automatically copies it to `app/src/main/assets/index.html` before building.
 
-`ORBIT-CHESS-GitHub-Project.zip`
-
-in the repository root.
-
-The ZIP must contain the Android project inside `ORBIT-CHESS/`.
+You do not need to upload or replace `ORBIT-CHESS-GitHub-Project.zip` for future interface changes. The Android project files now live directly in the repository.
 
 ## Android package
 
