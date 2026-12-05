@@ -3,6 +3,10 @@ package com.orbit.chess;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.content.Context;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -34,6 +38,20 @@ public class MainActivity extends Activity {
                 send.putExtra(Intent.EXTRA_SUBJECT, "Chess Engine game (PGN)");
                 send.putExtra(Intent.EXTRA_TEXT, pgn);
                 startActivity(Intent.createChooser(send, "Share PGN"));
+            });
+        }
+
+        @JavascriptInterface
+        public void vibrate() {
+            runOnUiThread(() -> {
+                Vibrator vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (vibrator != null && vibrator.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        vibrator.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                        vibrator.vibrate(18);
+                    }
+                }
             });
         }
     }
