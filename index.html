@@ -27,12 +27,8 @@ main{width:min(100%,620px);margin:0 auto;padding:14px 12px}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:0;padding:0;margin:0;overflow:hidden}
 .sq.light{background:var(--light)}.sq.dark{background:var(--dark)}
 .sq .piece-art{width:88%;height:88%;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px #0002)}
-.neo-piece{filter:drop-shadow(0 2px 1px #0003)}
-.neo-piece.neo-white{color:#fffdf7}
-.neo-piece.neo-black{color:#262522}
-.neo-piece g{fill:currentColor;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.neo-piece.neo-white g{stroke:#77736c}
-.neo-piece.neo-black g{stroke:#11100f}
+.neo-piece{filter:drop-shadow(0 1px 1px #0004)}
+
 .piece-glyph{font-family:"DejaVu Sans",serif;font-size:clamp(34px,10vw,66px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px #0003)}
 .piece-glyph.white{color:#fffdf5;text-shadow:-1px -1px 0 #555,1px -1px 0 #555,-1px 1px 0 #555,1px 1px 0 #555}
 .piece-glyph.black{color:#292724;text-shadow:-1px -1px 0 #eee,1px -1px 0 #eee,-1px 1px 0 #eee,1px 1px 0 #eee}
@@ -135,20 +131,15 @@ const pieceShapes={
  q:'<path d="M18 25l12 12 10-18 10 18 10-18 10 18 12-12-7 48H25z"/><path d="M25 78h50l4 9H21z"/><circle cx="18" cy="21" r="5"/><circle cx="40" cy="16" r="5"/><circle cx="50" cy="12" r="5"/><circle cx="60" cy="16" r="5"/><circle cx="82" cy="21" r="5"/>',
  k:'<path d="M45 8h10v15h15v10H55v12c3 9 8 17 17 28l5 12H23l5-12c9-11 14-19 17-28V33H30V23h15z"/><path d="M24 85h52v7H24zM50 8v25" fill="none" stroke-width="4"/>'
 };
-const neoShapes={
- r:'<path d="M13 88Q13 82 18 80L20 53L17 29Q16 24 21 24H29V15Q29 11 34 11H40Q44 11 44 15V24H56V15Q56 11 61 11H67Q72 11 72 15V24H80Q85 24 84 29L81 53L83 80Q88 82 88 88Q88 92 82 92H18Q13 92 13 88Z"/><path d="M27 54Q50 48 73 54L75 79Q50 75 25 79Z" opacity=".12" stroke="none"/>',
- n:'<path d="M17 84Q18 76 29 73Q33 70 35 64Q26 60 23 53Q20 47 26 41L38 25Q44 16 57 14Q69 13 76 22L82 32L73 37L84 45Q88 49 82 54L72 62L69 74Q83 77 85 85Q87 92 78 92H22Q14 92 17 84Z"/><path d="M37 42Q42 33 54 28Q63 25 70 30Q61 30 56 38Q51 45 43 52Q39 49 37 42Z" fill="currentColor" stroke="none" opacity=".35"/><circle cx="66" cy="25" r="2.8" fill="#242321" stroke="none"/>',
- b:'<path d="M18 86Q18 80 27 77L34 72Q37 65 39 57Q27 47 28 35Q29 18 46 13Q51 10 56 13Q72 19 70 36Q69 48 60 57L67 73Q78 77 81 84Q84 92 75 92H25Q16 92 18 86Z"/><path d="M51 21Q43 28 43 38Q44 48 52 54Q59 44 60 34Q60 26 56 20Z" fill="#e9e8d8" stroke="#3c3b38" stroke-width="2.5"/>',
- q:'<path d="M15 36Q10 27 17 23Q24 19 28 29L36 42L39 25Q34 16 41 12Q49 8 52 17Q55 21 51 27L54 42L67 25Q67 16 75 17Q84 18 80 28L75 45Q83 52 79 64L74 78Q86 81 86 88Q86 93 79 93H21Q14 93 14 88Q14 81 26 78L21 64Q17 52 25 45Z"/><path d="M25 59Q50 67 75 59L72 76H28Z" opacity=".18" stroke="none"/>',
- k:'<path d="M46 7H54V17H65V25H54V31Q75 34 78 52L82 77Q90 81 88 89Q87 93 80 93H20Q13 93 12 89Q10 81 18 77L22 52Q25 34 46 31V25H35V17H46Z"/><path d="M29 53Q50 46 71 53L74 76H26Z" opacity=".18" stroke="none"/>',
- p:'<path d="M50 12Q39 12 36 23Q33 35 43 43L39 64Q35 70 27 74Q20 78 20 86Q20 92 28 92H72Q80 92 80 86Q80 78 73 74Q65 70 61 64L57 43Q67 35 64 23Q61 12 50 12Z"/><path d="M41 48Q50 52 59 48L57 63H43Z" opacity=".15" stroke="none"/>
-};
+const neoPaths={"black_r":"M22,18 L23,32 L29,39 L26,56 L26,64 L21,67 L19,70 L18,81 L71,81 L70,70 L68,67 L63,64 L63,56 L60,39 L66,32 L67,18 L62,16 L56,16 L54,24 L52,23 L51,15 L48,14 L38,15 L36,24 L34,23 L33,16 L27,16Z","black_n":"M34,9 L31,13 L31,16 L25,22 L21,33 L14,42 L13,48 L15,51 L25,54 L31,48 L35,48 L42,43 L44,44 L29,60 L28,64 L22,69 L21,81 L74,81 L73,71 L67,65 L71,52 L71,43 L67,30 L56,19 L45,16 L37,9Z","black_b":"M41,7 L36,12 L37,19 L33,22 L26,31 L22,41 L22,52 L28,64 L22,66 L18,70 L17,81 L70,81 L69,69 L60,64 L65,55 L66,48 L65,38 L58,26 L53,21 L50,24 L48,29 L46,44 L45,45 L42,44 L42,36 L44,27 L51,15 L51,12 L48,8Z","black_q":"M30,10 L26,15 L27,22 L31,25 L29,40 L25,35 L25,29 L21,24 L13,24 L9,30 L11,37 L17,42 L26,64 L19,70 L18,80 L19,81 L71,81 L70,69 L65,66 L64,63 L74,40 L80,34 L79,27 L76,24 L67,25 L64,30 L65,35 L61,39 L59,35 L59,25 L63,21 L63,14 L60,10 L53,9 L47,14 L47,20 L49,24 L45,34 L41,26 L41,22 L43,19 L42,13 L36,9Z","black_k":"M40,6 L39,11 L33,13 L33,23 L34,24 L19,26 L12,32 L10,36 L10,48 L12,52 L24,65 L19,70 L18,81 L71,81 L70,69 L65,65 L75,55 L79,49 L80,44 L79,36 L72,27 L67,25 L57,25 L56,24 L56,12 L51,12 L50,6ZM61,40 L63,44 L54,53 L53,52 L53,42 L56,40ZM29,40 L33,40 L36,42 L36,52 L35,53 L27,45 L27,42ZM51,25 L52,24 L57,25 L56,26ZM33,25 L34,24 L38,25 L37,26Z","black_p":"M40,20 L33,26 L32,36 L35,41 L30,45 L31,51 L35,51 L36,56 L23,69 L21,73 L21,81 L68,81 L68,74 L66,69 L53,56 L53,52 L58,51 L59,45 L54,41 L57,36 L56,26 L49,20 L45,19Z","white_r":"M22,18 L23,32 L29,38 L27,48 L26,64 L19,70 L18,81 L71,81 L70,70 L63,64 L62,48 L60,38 L66,32 L67,18 L62,16 L56,16 L54,24 L52,23 L51,15 L47,14 L38,15 L36,24 L34,23 L33,16 L27,16Z","white_n":"M34,9 L31,12 L31,16 L25,22 L22,31 L13,43 L13,48 L15,51 L19,53 L26,54 L31,48 L35,48 L42,43 L44,44 L31,57 L28,64 L22,69 L21,81 L74,81 L73,71 L67,65 L71,52 L70,37 L67,30 L56,19 L43,15 L37,9Z","white_b":"M42,7 L38,9 L36,12 L37,19 L29,27 L24,36 L22,42 L22,51 L28,64 L19,69 L17,74 L17,80 L18,81 L70,81 L69,69 L60,64 L65,54 L65,39 L60,29 L53,22 L51,23 L48,30 L46,44 L45,45 L41,44 L44,27 L47,20 L51,15 L50,11 L47,8Z","white_q":"M30,10 L26,15 L26,20 L31,26 L29,39 L25,35 L25,28 L21,24 L17,23 L13,24 L9,30 L10,36 L16,41 L25,62 L25,65 L19,70 L18,81 L71,81 L71,71 L64,64 L74,40 L80,34 L79,26 L73,23 L67,25 L64,30 L65,35 L61,39 L59,34 L59,25 L63,21 L63,14 L60,10 L53,9 L50,10 L47,14 L47,20 L49,24 L45,34 L41,26 L41,22 L43,20 L42,13 L37,9Z","white_k":"M39,7 L39,12 L33,13 L33,23 L37,24 L38,26 L37,27 L32,25 L20,26 L13,31 L10,37 L10,47 L13,53 L24,64 L19,70 L18,81 L71,81 L71,72 L69,68 L65,65 L77,52 L79,48 L79,36 L77,32 L70,26 L57,25 L52,27 L51,25 L56,23 L56,13 L52,13 L50,11 L50,7ZM61,40 L63,42 L62,46 L54,53 L53,52 L53,42 L56,40ZM28,40 L34,40 L37,43 L36,53 L34,53 L27,45Z","white_p":"M41,20 L37,22 L32,29 L32,35 L35,41 L30,45 L31,50 L36,51 L37,53 L35,58 L23,69 L21,74 L21,81 L68,81 L68,74 L66,69 L54,58 L52,53 L53,51 L57,51 L59,48 L59,45 L54,41 L57,35 L57,29 L52,22 L48,20Z"};
+
 function pieceSvg(piece){
  const white=piece.color==="w",fill=white?"#fffdf5":"#292724",stroke=white?"#77736c":"#11100f";
  const style=$("pieceTheme")?$("pieceTheme").value:"classic";
  if(style==="neo"){
-  const body=neoShapes[piece.type];
-  return '<svg class="piece-art neo-piece '+(white?"neo-white":"neo-black")+'" viewBox="0 0 100 100" aria-hidden="true"><g>'+body+'</g></svg>';
+  const d=neoPaths[piece.color+"_"+piece.type];
+  const gradient=white?"neoWhite":"neoBlack";
+  return '<svg class="piece-art neo-piece" viewBox="0 0 90 90" aria-hidden="true"><defs><linearGradient id="'+gradient+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(white?"#fffef8":"#66676b")+'"/><stop offset="1" stop-color="'+(white?"#e6e5df":"#45464a")+'"/></linearGradient></defs><path d="'+d+'" fill="url(#'+gradient+')" stroke="'+(white?"#55565a":"#292a2d")+'" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd" /></svg>';
  }
  if(style==="unicode"){
   const glyphs={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
