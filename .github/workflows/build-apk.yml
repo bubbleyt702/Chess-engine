@@ -82,7 +82,6 @@ jobs:
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Calculate next version
       
       - name: Calculate next version
         id: version
@@ -111,15 +110,15 @@ jobs:
               minor = versions[0][1] + 1;
 
               if (minor > 12) {
-                major += 1;
+                major++;
                 minor = 0;
               }
             }
 
             core.setOutput('version', `v${major}.${minor}`);
             core.setOutput('code', String(major * 1000 + minor));
-
             core.notice(`Next version: v${major}.${minor}`);
+
 
       - name: Synchronize app version
         env:
