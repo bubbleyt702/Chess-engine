@@ -83,6 +83,8 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Calculate next version
+      
+      - name: Calculate next version
         id: version
         uses: actions/github-script@v7
         with:
@@ -97,16 +99,27 @@ jobs:
               .filter(Boolean)
               .map(m => [Number(m[1]), Number(m[2])]);
 
-            let major = 1, minor = 0;
+            let major = 1;
+            let minor = 0;
 
             if (versions.length) {
-              versions.sort((a,b) => b[0]-a[0] || b[1]-a[1]);
+              versions.sort((a, b) =>
+                b[0] - a[0] || b[1] - a[1]
+              );
+
               major = versions[0][0];
               minor = versions[0][1] + 1;
+
+              if (minor > 12) {
+                major += 1;
+                minor = 0;
+              }
             }
 
             core.setOutput('version', `v${major}.${minor}`);
             core.setOutput('code', String(major * 1000 + minor));
+
+            core.notice(`Next version: v${major}.${minor}`);
 
       - name: Synchronize app version
         env:
