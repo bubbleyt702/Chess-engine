@@ -26,7 +26,7 @@ Features
 - PGN import and export
 - Android share-sheet support
 - Green, wood, blue, slate and purple board themes
-- Classic SVG, outline and Unicode piece styles
+- Classic SVG, Neo-inspired minimalist, outline and Unicode piece styles
 - Optional premoves
 - Optional move sounds and vibration feedback
 - Board annotation arrows and engine best-move arrows
