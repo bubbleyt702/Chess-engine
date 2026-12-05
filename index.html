@@ -27,6 +27,12 @@ main{width:min(100%,620px);margin:0 auto;padding:14px 12px}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:0;padding:0;margin:0;overflow:hidden}
 .sq.light{background:var(--light)}.sq.dark{background:var(--dark)}
 .sq .piece-art{width:88%;height:88%;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px #0002)}
+.neo-piece{filter:drop-shadow(0 2px 1px #0003)}
+.neo-piece.neo-white{color:#fffdf7}
+.neo-piece.neo-black{color:#262522}
+.neo-piece g{fill:currentColor;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.neo-piece.neo-white g{stroke:#77736c}
+.neo-piece.neo-black g{stroke:#11100f}
 .piece-glyph{font-family:"DejaVu Sans",serif;font-size:clamp(34px,10vw,66px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px #0003)}
 .piece-glyph.white{color:#fffdf5;text-shadow:-1px -1px 0 #555,1px -1px 0 #555,-1px 1px 0 #555,1px 1px 0 #555}
 .piece-glyph.black{color:#292724;text-shadow:-1px -1px 0 #eee,1px -1px 0 #eee,-1px 1px 0 #eee,1px 1px 0 #eee}
@@ -107,7 +113,7 @@ input[type=file]{display:none}
  <section class="card">
   <div class="card-head"><div class="card-title">PREFERENCES</div></div>
   <label class="settings-row">Board colours <select id="theme"><option value="classic">Green & cream</option><option value="wood">Wood</option><option value="blue">Blue</option><option value="slate">Slate</option><option value="purple">Purple</option></select></label>
-  <label class="settings-row">Piece style <select id="pieceTheme"><option value="classic">Classic SVG</option><option value="unicode">Unicode</option><option value="outline">Outline</option></select></label>
+  <label class="settings-row">Piece style <select id="pieceTheme"><option value="classic">Classic SVG</option><option value="neo">Neo-inspired</option><option value="unicode">Unicode</option><option value="outline">Outline</option></select></label>
   <label class="settings-row">Move sounds <input type="checkbox" id="soundToggle"></label>
   <label class="settings-row">Vibration feedback <input type="checkbox" id="vibrationToggle"></label>
  </section>
@@ -129,9 +135,21 @@ const pieceShapes={
  q:'<path d="M18 25l12 12 10-18 10 18 10-18 10 18 12-12-7 48H25z"/><path d="M25 78h50l4 9H21z"/><circle cx="18" cy="21" r="5"/><circle cx="40" cy="16" r="5"/><circle cx="50" cy="12" r="5"/><circle cx="60" cy="16" r="5"/><circle cx="82" cy="21" r="5"/>',
  k:'<path d="M45 8h10v15h15v10H55v12c3 9 8 17 17 28l5 12H23l5-12c9-11 14-19 17-28V33H30V23h15z"/><path d="M24 85h52v7H24zM50 8v25" fill="none" stroke-width="4"/>'
 };
+const neoShapes={
+ k:'<path d="M50 8V23 M38 15H62 M25 82Q25 73 34 70L38 57Q29 49 32 38Q35 27 50 27Q65 27 68 38Q71 49 62 57L66 70Q75 73 75 82Q75 88 68 88H32Q25 88 25 82Z"/>',
+ q:'<path d="M50 17Q39 17 35 28Q31 38 39 47L34 70Q25 73 25 82Q25 88 32 88H68Q75 88 75 82Q75 73 66 70L61 47Q69 38 65 28Q61 17 50 17Z"/><circle cx="50" cy="13" r="5"/>',
+ r:'<path d="M28 25H40V34H47V25H53V34H60V25H72V47L66 55L70 82Q70 88 64 88H36Q30 88 30 82L34 55L28 47Z"/>',
+ b:'<path d="M50 13Q35 13 34 30Q33 42 44 51L36 70Q26 73 26 82Q26 88 33 88H67Q74 88 74 82Q74 73 64 70L56 51Q67 42 66 30Q65 13 50 13Z"/><path d="M44 25L57 39" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+ n:'<path d="M27 83Q27 73 39 69L34 57Q28 44 36 31Q44 18 64 17L72 29L64 34L75 43L66 52L68 70Q77 74 77 83Q77 88 70 88H34Q27 88 27 83Z"/><circle cx="57" cy="30" r="3" fill="currentColor"/>',
+ p:'<path d="M50 18Q37 18 37 32Q37 43 46 48L41 70Q29 73 29 82Q29 88 36 88H64Q71 88 71 82Q71 73 59 70L54 48Q63 43 63 32Q63 18 50 18Z"/>'
+};
 function pieceSvg(piece){
  const white=piece.color==="w",fill=white?"#fffdf5":"#292724",stroke=white?"#77736c":"#11100f";
  const style=$("pieceTheme")?$("pieceTheme").value:"classic";
+ if(style==="neo"){
+  const body=neoShapes[piece.type];
+  return '<svg class="piece-art neo-piece '+(white?"neo-white":"neo-black")+'" viewBox="0 0 100 100" aria-hidden="true"><g>'+body+'</g></svg>';
+ }
  if(style==="unicode"){
   const glyphs={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
   return '<span class="piece-glyph '+(white?"white":"black")+'">'+glyphs[piece.color][piece.type]+'</span>';
