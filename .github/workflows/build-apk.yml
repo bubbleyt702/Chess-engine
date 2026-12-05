@@ -16,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      
       - name: Install Chess Engine launcher icon
         run: |
           test -f Chess-Engine-Icon-Pack.zip
           mkdir -p /tmp/chess-icon-pack
+
           unzip -o Chess-Engine-Icon-Pack.zip \
             'app/src/main/res/mipmap-*/*' \
             -d /tmp/chess-icon-pack
@@ -37,20 +39,29 @@ jobs:
 
           match = re.search(r'<application\b[^>]*>', s)
           if not match:
-              raise SystemExit("Could not find application tag")
+              raise SystemExit("ERROR: Application tag not found")
 
           tag = match.group(0)
 
-          if "android:icon=" not in tag:
-              tag = tag[:-1] + '\n        android:icon="@mipmap/ic_launcher"'
+          attributes = {
+              "android:icon": '@mipmap/ic_launcher',
+              "android:roundIcon": '@mipmap/ic_launcher_round'
+          }
 
-          if "android:roundIcon=" not in tag:
-              tag = tag[:-1] + '\n        android:roundIcon="@mipmap/ic_launcher_round"'
+          for name, value in attributes.items():
+              if not re.search(r'\b' + re.escape(name) + r'\s*=', tag):
+                  tag = tag[:-1] + f'\n        {name}="{value}">'
 
           s = s[:match.start()] + tag + s[match.end():]
           p.write_text(s, encoding="utf-8")
 
-          print("Chess Engine launcher icons configured.")
+          print("Launcher icon configured successfully.")
+          PY
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.parse("app/src/main/AndroidManifest.xml")
+          print("AndroidManifest.xml validation passed.")
           PY
 
       - uses: actions/setup-java@v4
