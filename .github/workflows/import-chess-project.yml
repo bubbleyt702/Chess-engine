@@ -1,44 +1,65 @@
 name: Import Chess Engine project ZIP
+
 on:
   push:
     branches: [main]
-    paths: ["Chess-Engine-v1.2-repo-update.zip"]
+    paths:
+      - "Chess-Engine-v1.2-repo-update.zip"
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   import-project:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Extract and validate
+
+      - name: Extract ZIP outside the repository
         run: |
           set -euo pipefail
-          rm -rf _chess_update
-          mkdir _chess_update
-          unzip -q Chess-Engine-v1.2-repo-update.zip -d _chess_update
-          test -f _chess_update/chessrepo/settings.gradle
-          test -f _chess_update/chessrepo/app/build.gradle
-          test -f _chess_update/chessrepo/index.html
-          test -f _chess_update/chessrepo/app/src/main/AndroidManifest.xml
-          test -f _chess_update/chessrepo/app/src/main/java/com/orbit/chess/MainActivity.java
-      - name: Copy project without replacing workflows
+          SOURCE_DIR="$RUNNER_TEMP/chess-project-import"
+          rm -rf "$SOURCE_DIR"
+          mkdir -p "$SOURCE_DIR"
+          unzip -q Chess-Engine-v1.2-repo-update.zip -d "$SOURCE_DIR"
+
+          test -f "$SOURCE_DIR/chessrepo/settings.gradle"
+          test -f "$SOURCE_DIR/chessrepo/app/build.gradle"
+          test -f "$SOURCE_DIR/chessrepo/index.html"
+          test -f "$SOURCE_DIR/chessrepo/app/src/main/AndroidManifest.xml"
+          test -f "$SOURCE_DIR/chessrepo/app/src/main/java/com/orbit/chess/MainActivity.java"
+
+      - name: Copy project files into repository
         run: |
           set -euo pipefail
-          rsync -a --delete --exclude='.git/' --exclude='.github/' _chess_update/chessrepo/ ./
-          rm -rf _chess_update
+          SOURCE_DIR="$RUNNER_TEMP/chess-project-import/chessrepo"
+
+          # Preserve the existing GitHub Actions workflows.
+          # Do not use rsync --delete: the repository contains the ZIP and must not
+          # delete source files or unrelated repository files during import.
+          rsync -a --exclude='.git/' --exclude='.github/' "$SOURCE_DIR/" ./
+
+          test -f settings.gradle
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
           test -f app/src/main/assets/index.html
+          test -f app/src/main/java/com/orbit/chess/MainActivity.java
           test -f .github/workflows/build-apk.yml
-      - name: Commit source changes
+
+      - name: Commit imported Android project
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git reset -- .github/workflows
-          if ! git diff --cached --quiet; then
+          if git diff --cached --quiet; then
+            echo "No project source changes to commit."
+          else
             git commit -m "Import Chess Engine Android project"
             git push
           fi
-          
