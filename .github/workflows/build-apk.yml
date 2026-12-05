@@ -1,124 +1,60 @@
-
 name: Build Chess Engine APK
-
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
-
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
-
 jobs:
   build:
-    name: Build and publish Chess Engine
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4.0.2
-        with:
-          packages: 'platform-tools'
-
-      - name: Install Android SDK packages
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Copy root interface into Android assets
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Verify project ZIP
+          test -f index.html
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+      - name: Verify project
         run: |
-          test -f ORBIT-CHESS-GitHub-Project.zip
-          unzip -t ORBIT-CHESS-GitHub-Project.zip
-
-      - name: Extract project
-        run: |
-          mkdir extracted
-          unzip ORBIT-CHESS-GitHub-Project.zip -d extracted
-          test -f extracted/ORBIT-CHESS/app/build.gradle
-
+          test -f settings.gradle
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/com/orbit/chess/MainActivity.java
       - name: Build APK
         run: |
-          cd extracted/ORBIT-CHESS
           gradle assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Chess-Engine.apk"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+          cp app/build/outputs/apk/debug/app-debug.apk Chess-Engine.apk
+      - uses: actions/upload-artifact@v4
         with:
           name: Chess-Engine-APK
           path: Chess-Engine.apk
-          retention-days: 7
-
-      - name: Create versioned GitHub Release
+          retention-days: 30
+      - name: Publish versioned release
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const { owner, repo } = context.repo;
-
-            const releases = await github.rest.repos.listReleases({
-              owner,
-              repo,
-              per_page: 100
-            });
-
-            const versions = releases.data
-              .map(r => r.tag_name.match(/^v(\d+)\.(\d+)$/))
-              .filter(Boolean)
-              .map(m => ({ major: Number(m[1]), minor: Number(m[2]) }));
-
-            let major = 1;
-            let minor = 0;
-
-            if (versions.length) {
-              versions.sort((a, b) =>
-                b.major - a.major || b.minor - a.minor
-              );
-              major = versions[0].major;
-              minor = versions[0].minor + 1;
+            const {owner, repo} = context.repo;
+            const res = await github.rest.repos.listReleases({owner, repo, per_page: 100});
+            const vs = res.data.map(r => r.tag_name.match(/^v(\d+)\.(\d+)$/)).filter(Boolean).map(m => [Number(m[1]), Number(m[2])]);
+            let major = 1, minor = 0;
+            if (vs.length) {
+              vs.sort((a,b) => b[0]-a[0] || b[1]-a[1]);
+              major = vs[0][0]; minor = vs[0][1]+1;
             }
-
             const version = `v${major}.${minor}`;
-
-            const release = await github.rest.repos.createRelease({
-              owner,
-              repo,
-              tag_name: version,
-              name: `Chess Engine ${version}`,
-              body: `Chess Engine ${version}\n\nAndroid APK built automatically from the main branch.`,
-              target_commitish: context.sha,
-              draft: false,
-              prerelease: false,
-              make_latest: 'true'
-            });
-
+            const rel = await github.rest.repos.createRelease({owner, repo, tag_name:version, name:`Chess Engine ${version}`, body:`Chess Engine ${version}\n\nBuilt automatically from main.`, target_commitish:context.sha, draft:false, prerelease:false, make_latest:'true'});
             const data = fs.readFileSync('Chess-Engine.apk');
-
-            await github.rest.repos.uploadReleaseAsset({
-              owner,
-              repo,
-              release_id: release.data.id,
-              name: `Chess-Engine-${version}.apk`,
-              data,
-              headers: {
-                'content-type': 'application/vnd.android.package-archive',
-                'content-length': data.length
-              }
-            });
-
-            core.notice(`Published Chess Engine ${version}`);
-            
+            await github.rest.repos.uploadReleaseAsset({owner, repo, release_id:rel.data.id, name:`Chess-Engine-${version}.apk`, data, headers:{'content-type':'application/vnd.android.package-archive','content-length':data.length}});
+            core.notice(`Published ${version}`);
