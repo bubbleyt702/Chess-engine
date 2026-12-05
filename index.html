@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131b">
 <title>Chess Engine</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.js"></script>
+<script src="chess.bundle.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--muted:#98a4b8;--accent:#8bd5ca;--gold:#f2c879;--light:#e8dfca;--dark:#779486;--border:#293244}
 body[data-theme="slate"]{--bg:#10151d;--panel:#1b2633;--light:#c7d0d9;--dark:#60758b;--accent:#9bc4e2;--border:#334457}
@@ -75,7 +75,12 @@ h2{font-size:13px;margin:0 0 10px;color:#dfe8f3;letter-spacing:.4px}.muted{color
 <p class="muted">Cloud analysis and daily puzzles use public Lichess services. Internet is required. Cloud evaluations may not be available for every position. Move classifications are not generated automatically.</p>
 </main>
 <script>
-if(typeof Chess==="undefined"){document.getElementById("explain").textContent="Chess library could not load. Connect to the internet and reopen the app.";}
+const Chess = ChessModule.Chess;
+
+if (typeof Chess !== "function") {
+    document.getElementById("explain").textContent =
+        "Chess library failed to initialize. Please reinstall the latest APK.";
+}{document.getElementById("explain").textContent="Chess library could not load. Connect to the internet and reopen the app.";}
 let game=new Chess(),selected=null,viewIndex=0,flipped=false,puzzleData=null,lastEval=0;
 const board=document.getElementById("board"),files="abcdefgh";
 const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
