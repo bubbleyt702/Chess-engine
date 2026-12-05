@@ -156,7 +156,7 @@ jobs:
               tag_name: version,
               name: `Chess Engine ${version}`,
               body: `Chess Engine ${version}\n\nBuilt automatically from main.`,
-              target_commitish: context.sha,
+              target_commitish: context.payload.repository.default_branch,
               draft: false,
               prerelease: false,
               make_latest: 'true'
