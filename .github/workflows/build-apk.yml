@@ -75,8 +75,8 @@ jobs:
               html = f.read()
 
           html, count = re.subn(
-              r'<div class="tag">v[^<]+</div>',
-              f'<div class="tag">{version}</div>',
+              r'<div class="top-version">v[^<]+</div>',
+              f'<div class="top-version">{version}</div>',
               html,
               count=1
           )
@@ -177,4 +177,3 @@ jobs:
             });
 
             core.notice(`Published ${version}`);
-            
