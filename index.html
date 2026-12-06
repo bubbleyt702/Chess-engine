@@ -23,7 +23,7 @@ main{width:min(100%,620px);margin:0 auto;padding:14px 12px}
 .player-name{font-size:12px;font-weight:700}.player-detail{font-size:10px;color:var(--muted)}
 .clock{margin-left:auto;background:#211f1c;padding:6px 10px;border-radius:6px;font-weight:800;font-size:15px;color:#f4f1eb}
 .board-shell{background:#211f1c;padding:5px;border-radius:8px;box-shadow:0 5px 18px #0004}
-#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;touch-action:manipulation}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:0;padding:0;margin:0;overflow:hidden}
 .sq.light{background:var(--light)}.sq.dark{background:var(--dark)}
 .sq .piece-art{width:88%;height:88%;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px #0002)}
@@ -39,6 +39,10 @@ main{width:min(100%,620px);margin:0 auto;padding:14px 12px}
 .annotation-active{outline:2px solid var(--green);outline-offset:2px}
 .premove-hint{font-size:10px;color:var(--green2);margin:5px 2px 0;min-height:14px}
 .sq.selected{background-image:linear-gradient(#f6e45b88,#f6e45b88)}
+.sq.drag-source{opacity:.28}
+.drag-piece{position:fixed;z-index:30;width:min(13vw,76px);height:min(13vw,76px);display:grid;place-items:center;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 5px #0006)}
+.drag-piece .piece-art{width:100%;height:100%}
+.drag-piece .piece-glyph{font-size:min(12vw,70px)}
 .sq.last{background-image:linear-gradient(#f6e45b55,#f6e45b55)}
 .sq.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#253b25a8;pointer-events:none}
 .sq.capture:after{content:"";position:absolute;inset:4%;border:4px solid #263c2aa6;border-radius:50%;pointer-events:none}
@@ -156,14 +160,14 @@ function render(){
  const last=hist[viewIndex-1];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
   const file=flipped?7-c:c,rank=flipped?r+1:8-r,sq=files[file]+rank, piece=shown.get(sq),el=document.createElement("button");
-  el.type="button";el.className="sq "+((r+c)%2?"dark":"light");el.setAttribute("aria-label",sq+(piece?" "+piece.color+" "+piece.type:" empty"));
+  el.type="button";el.className="sq "+((r+c)%2?"dark":"light");el.dataset.square=sq;el.setAttribute("aria-label",sq+(piece?" "+piece.color+" "+piece.type:" empty"));
   if(selected===sq)el.classList.add("selected");
   if(last&&(last.from===sq||last.to===sq))el.classList.add("last");
   if(piece)el.innerHTML=pieceSvg(piece);
   if(selected&&legal.some(m=>m.from===selected&&m.to===sq))el.classList.add(piece?"capture":"target");
   if(file===0){const a=document.createElement("span");a.className="coord rank";a.textContent=rank;el.appendChild(a);}
   if(rank===1){const a=document.createElement("span");a.className="coord file";a.textContent=files[file];el.appendChild(a);}
-  el.onclick=()=>tap(sq);board.appendChild(el);
+  el.onclick=()=>{if(suppressDragClick){suppressDragClick=false;return;}tap(sq);};board.appendChild(el);
  }
  renderArrows();$("annotateToggle").classList.toggle("annotation-active",annotationMode);
  $("turn").textContent=(shown.turn()==="w"?"White":"Black")+" to move";
@@ -172,6 +176,58 @@ function render(){
  $("previous").disabled=viewIndex===0;$("next").disabled=viewIndex>=game.history().length;
  renderMoves();
 }
+let dragState=null,dragGhost=null,suppressDragClick=false;
+function squareFromPoint(x,y){
+ const el=document.elementFromPoint(x,y);
+ const cell=el&&el.closest?el.closest(".sq"):null;
+ return cell&&board.contains(cell)?cell.dataset.square:null;
+}
+function startPieceDrag(e){
+ if(e.button!==undefined&&e.button!==0)return;
+ if(annotationMode||viewIndex!==game.history().length||e.target.closest("button")===null)return;
+ const cell=e.target.closest(".sq");if(!cell)return;
+ const from=cell.dataset.square,shown=currentView(),piece=shown.get(from);
+ if(!piece)return;
+ dragState={pointerId:e.pointerId,from,x:e.clientX,y:e.clientY,moved:false};
+ try{board.setPointerCapture(e.pointerId);}catch(_){}
+}
+function movePieceDrag(e){
+ if(!dragState||e.pointerId!==dragState.pointerId)return;
+ const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;
+ if(!dragState.moved&&Math.hypot(dx,dy)<7)return;
+ if(!dragState.moved){
+  dragState.moved=true;
+  const source=board.querySelector('[data-square="'+dragState.from+'"]');
+  if(source)source.classList.add("drag-source");
+  dragGhost=document.createElement("div");dragGhost.className="drag-piece";
+  dragGhost.innerHTML=pieceSvg(currentView().get(dragState.from));
+  document.body.appendChild(dragGhost);
+ }
+ if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px";}
+ const over=squareFromPoint(e.clientX,e.clientY);
+ board.querySelectorAll(".sq.drag-over").forEach(el=>el.classList.remove("drag-over"));
+ if(over){const target=board.querySelector('[data-square="'+over+'"]');if(target)target.classList.add("drag-over");}
+ e.preventDefault();
+}
+function endPieceDrag(e){
+ if(!dragState||e.pointerId!==dragState.pointerId)return;
+ const state=dragState,destination=squareFromPoint(e.clientX,e.clientY);
+ dragState=null;
+ if(dragGhost){dragGhost.remove();dragGhost=null;}
+ board.querySelectorAll(".sq.drag-source,.sq.drag-over").forEach(el=>el.classList.remove("drag-source","drag-over"));
+ if(!state.moved)return;
+ suppressDragClick=true;
+ setTimeout(()=>{suppressDragClick=false;},350);
+ if(destination&&destination!==state.from){
+  selected=state.from;
+  tap(destination);
+ }else render();
+ e.preventDefault();
+}
+board.addEventListener("pointerdown",startPieceDrag);
+board.addEventListener("pointermove",movePieceDrag);
+board.addEventListener("pointerup",endPieceDrag);
+board.addEventListener("pointercancel",e=>{if(dragState&&e.pointerId===dragState.pointerId){dragState=null;if(dragGhost){dragGhost.remove();dragGhost=null;}render();}});
 function tap(sq){
  const shown=currentView(),piece=shown.get(sq);
  if(annotationMode){
