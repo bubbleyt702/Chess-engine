@@ -116,6 +116,7 @@ input[type=file]{display:none}
   <label class="settings-row">Piece style <select id="pieceTheme"><option value="classic">Classic SVG</option><option value="neo">Neo-inspired</option><option value="unicode">Unicode</option><option value="outline">Outline</option></select></label>
   <label class="settings-row">Move sounds <input type="checkbox" id="soundToggle"></label>
   <label class="settings-row">Vibration feedback <input type="checkbox" id="vibrationToggle"></label>
+  <label class="settings-row">Enable premoves <input type="checkbox" id="premoveToggle"></label>
  </section>
  <p class="small-note" style="text-align:center;margin:15px 8px">Cloud analysis and daily puzzles use Lichess services. Internet is required for these features.</p>
 </main>
@@ -250,7 +251,7 @@ function tap(sq){
  }
  if(piece){
   if(piece.color===shown.turn())selected=sq;
-  else if(viewIndex===game.history().length){selected=sq;$("premoveHint").textContent="Premove mode: choose a destination.";}
+  else if(viewIndex===game.history().length&&$("premoveToggle").checked){selected=sq;$("premoveHint").textContent="Premove mode: choose a destination.";}
   else selected=null;
  }else selected=null;
  render();
@@ -313,6 +314,7 @@ $("exportPgn").onclick=exportPGN;
 $("theme").onchange=e=>{const themes={classic:["#eeeed2","#769656"],wood:["#f0d9b5","#b58863"],blue:["#dee3e6","#8ca2ad"],slate:["#d6dce5","#65758b"],purple:["#eee0f5","#9875a8"]};const c=themes[e.target.value]||themes.classic;document.documentElement.style.setProperty("--light",c[0]);document.documentElement.style.setProperty("--dark",c[1]);try{localStorage.setItem("chessTheme",e.target.value);}catch(err){}};
 $("pieceTheme").onchange=e=>{try{localStorage.setItem("chessPieceTheme",e.target.value);}catch(err){}render();};
 $("vibrationToggle").onchange=e=>{try{localStorage.setItem("chessVibration",e.target.checked?"1":"0");}catch(err){}};
+$("premoveToggle").onchange=e=>{try{localStorage.setItem("chessPremove",e.target.checked?"1":"0");}catch(err){}if(!e.target.checked){pendingPremove=null;selected=null;$("premoveHint").textContent="Premoves disabled.";render();}else $("premoveHint").textContent="Premoves enabled.";};
 $("annotateToggle").onclick=()=>{annotationMode=!annotationMode;annotationStart=null;$("premoveHint").textContent=annotationMode?"Arrow tool: select a start square.":"";render();};
 $("clearArrows").onclick=()=>{annotationArrows=[];bestArrow=null;annotationStart=null;renderArrows();};
 $("soundToggle").onchange=e=>{try{localStorage.setItem("chessSounds",e.target.checked?"1":"0");}catch(err){}};
@@ -322,7 +324,7 @@ function playMoveSound(){
 }
 $("puzzle").onclick=async()=>{const b=$("puzzle");b.disabled=true;b.textContent="Loading…";try{const res=await fetch("https://lichess.org/api/puzzle");if(!res.ok)throw Error("Puzzle service unavailable.");const data=await res.json(),p=data.puzzle;$("puzzleText").textContent="Puzzle rating: "+p.rating+" · ID: "+p.id;$("puzzleSolution").innerHTML="Open this puzzle on <a href='https://lichess.org/training/"+encodeURIComponent(p.id)+"' target='_blank' rel='noopener' style='color:#a3d160'>Lichess</a>.";}catch(e){$("puzzleText").textContent=e.message;}finally{b.disabled=false;b.textContent="Daily puzzle";}};
 $("promoBackdrop").onclick=e=>{if(e.target===$("promoBackdrop")){$("promoBackdrop").classList.remove("show");pendingPromotion=null;}};
-try{const theme=localStorage.getItem("chessTheme")||"classic";$("theme").value=theme;$("theme").dispatchEvent(new Event("change"));$("pieceTheme").value=localStorage.getItem("chessPieceTheme")||"classic";$("soundToggle").checked=localStorage.getItem("chessSounds")==="1";$("vibrationToggle").checked=localStorage.getItem("chessVibration")==="1";}catch(e){}
+try{const theme=localStorage.getItem("chessTheme")||"classic";$("theme").value=theme;$("theme").dispatchEvent(new Event("change"));$("pieceTheme").value=localStorage.getItem("chessPieceTheme")||"classic";$("soundToggle").checked=localStorage.getItem("chessSounds")==="1";$("vibrationToggle").checked=localStorage.getItem("chessVibration")==="1";$("premoveToggle").checked=localStorage.getItem("chessPremove")!=="0";}catch(e){}
 render();
 </script>
 </body>
