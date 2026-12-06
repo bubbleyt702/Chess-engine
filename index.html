@@ -142,10 +142,9 @@ function pieceSvg(piece){
  const white=piece.color==="w",fill=white?"#fffdf5":"#292724",stroke=white?"#77736c":"#11100f";
  const style=$("pieceTheme")?$("pieceTheme").value:"classic";
  if(style==="neo"){
-  const d=neoPaths[piece.color+"_"+piece.type]||pieceShapes[piece.type];
   const neoFill=white?"#fffdf5":"#292724";
   const neoStroke=white?"#55565a":"#f1eee6";
-  return '<svg class="piece-art neo-piece" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 90 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="'+d+'" fill="'+neoFill+'" stroke="'+neoStroke+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd" /></svg>';
+  return '<svg class="piece-art neo-piece" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="'+neoFill+'" stroke="'+neoStroke+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">'+pieceShapes[piece.type]+'</g></svg>';
  }
  if(style==="unicode"){
   const glyphs={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
