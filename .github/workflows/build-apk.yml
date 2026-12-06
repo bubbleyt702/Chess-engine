@@ -210,7 +210,6 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk Chess-Engine.apk
 
       - name: Sign APK with persistent release key
-        if: ${{ env.KEYSTORE_BASE64 != '' && env.KEYSTORE_PASSWORD != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
