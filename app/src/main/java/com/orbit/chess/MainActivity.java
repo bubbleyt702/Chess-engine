@@ -7,6 +7,8 @@ import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.content.Context;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -14,8 +16,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+    private ToneGenerator moveTone;
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        moveTone = new ToneGenerator(AudioManager.STREAM_MUSIC, 75);
         WebView web = new WebView(this);
         web.setBackgroundColor(0xFF10131B);
         WebSettings settings = web.getSettings();
@@ -42,18 +46,30 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void playMoveSound() {
+            runOnUiThread(() -> {
+                if (moveTone != null) moveTone.startTone(ToneGenerator.TONE_PROP_BEEP2, 85);
+            });
+        }
+
+        @JavascriptInterface
         public void vibrate() {
             runOnUiThread(() -> {
                 Vibrator vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                 if (vibrator != null && vibrator.hasVibrator()) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        vibrator.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE));
+                        vibrator.vibrate(VibrationEffect.createOneShot(35, 180));
                     } else {
-                        vibrator.vibrate(18);
+                        vibrator.vibrate(35);
                     }
                 }
             });
         }
+    }
+
+    @Override protected void onDestroy() {
+        if (moveTone != null) { moveTone.release(); moveTone = null; }
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
