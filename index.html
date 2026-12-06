@@ -142,9 +142,10 @@ function pieceSvg(piece){
  const white=piece.color==="w",fill=white?"#fffdf5":"#292724",stroke=white?"#77736c":"#11100f";
  const style=$("pieceTheme")?$("pieceTheme").value:"classic";
  if(style==="neo"){
-  const d=neoPaths[piece.color+"_"+piece.type];
-  const gradient=white?"neoWhite":"neoBlack";
-  return '<svg class="piece-art neo-piece" viewBox="0 0 90 90" aria-hidden="true"><defs><linearGradient id="'+gradient+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(white?"#fffef8":"#66676b")+'"/><stop offset="1" stop-color="'+(white?"#e6e5df":"#45464a")+'"/></linearGradient></defs><path d="'+d+'" fill="url(#'+gradient+')" stroke="'+(white?"#55565a":"#292a2d")+'" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd" /></svg>';
+  const d=neoPaths[piece.color+"_"+piece.type]||pieceShapes[piece.type];
+  const neoFill=white?"#fffdf5":"#292724";
+  const neoStroke=white?"#55565a":"#f1eee6";
+  return '<svg class="piece-art neo-piece" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 90 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="'+d+'" fill="'+neoFill+'" stroke="'+neoStroke+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd" /></svg>';
  }
  if(style==="unicode"){
   const glyphs={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
